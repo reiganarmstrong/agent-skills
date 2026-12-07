@@ -35,8 +35,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 7. Once all tickets are complete, use a single **implementer subagent** on the integration branch to call the Skill tool with `lean-integration-tests` against the base branch, consolidating the new tests into a lean end-to-end suite and committing the result.
 
-8. Call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
+8. Call the Skill tool with `deepen-architecture` on the integration branch against the base branch (passing the spec pointer), to iteratively find and apply any **Strong** architectural deepening improvements via subagents while keeping all tests green.
 
-9. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+9. Call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
 
-10. Clean up all **implementer subagent** worktrees.
+10. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+
+11. Clean up all **implementer subagent** worktrees.
