@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-The issue tracker and triage label vocabulary should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+If an issue tracker and triage label vocabulary are configured (e.g., via `docs/agents/issue-tracker.md`), publish to that tracker. Otherwise, default to local markdown files inside the repo's gitignored `.git` directory: `<git-common-dir>/scratch/<feature-slug>/spec.md` (resolve `<git-common-dir>` with `git rev-parse --git-common-dir`, which is `.git` in a standard checkout and shared across worktrees), using `Status: ready-for-agent` near the top of the file.
 
 ## Process
 
@@ -16,7 +16,7 @@ The issue tracker and triage label vocabulary should have been provided to you. 
 
 Check with the user that these seams match their expectations.
 
-3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
+3. Write the spec using the template below, then publish it to the project issue tracker (applying the `ready-for-agent` triage label — no need for additional triage). If no issue tracker is configured, write it to `<git-common-dir>/scratch/<feature-slug>/spec.md` with `Status: ready-for-agent` at the top and report the path.
 
 <spec-template>
 

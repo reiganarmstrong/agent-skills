@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-The issue tracker should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
+If an issue tracker is configured (e.g., via `docs/agents/issue-tracker.md`), use it to read and close tickets. Otherwise, default to local markdown files under `<git-common-dir>/scratch/<feature-slug>/` (`spec.md` and `issues/<NN>-<slug>.md`, where `<git-common-dir>` is `git rev-parse --git-common-dir`), and resolve completed tickets by updating their `Status:` line to `resolved`.
 
 The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
 
