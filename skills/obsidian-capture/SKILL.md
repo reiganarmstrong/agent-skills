@@ -10,14 +10,15 @@ Use this skill when the user asks to save a note, transcribe a photo/screenshot 
 ## Vault Location & Sync
 
 - **Vault root:** `/home/reagan/obsidian-vault`
-- **Default folder:** `/home/reagan/obsidian-vault/Inbox` (unless the user specifies a folder or an existing folder in the vault is an obvious match)
-- **Attachments folder:** `/home/reagan/obsidian-vault/Attachments`
+- **Base folder:** `/home/reagan/obsidian-vault/t3-code`
+- **Default notes folder:** `/home/reagan/obsidian-vault/t3-code/notes` (unless the user specifies a folder or an existing folder in the vault is an obvious match)
+- **Attachments folder:** `/home/reagan/obsidian-vault/t3-code/attachments`
 - **Sync mechanism:** The `livesync-cli` Kubernetes Deployment in the `obsidian-livesync` namespace continuously syncs `/home/reagan/obsidian-vault` ↔ CouchDB (`http://couchdb:5984/obsidian`). Writing normal `.md` and image files to `/home/reagan/obsidian-vault` automatically pushes them to all Obsidian devices.
 
 ## Workflow
 
 1. **Choose destination & filename**
-   - Check top-level folders in `/home/reagan/obsidian-vault` if the user mentions a category; otherwise default to `Inbox/`.
+   - Check existing folders in `/home/reagan/obsidian-vault` if the user mentions a category; otherwise default to `t3-code/notes/`.
    - Name the file `YYYY-MM-DD <Descriptive Title>.md` (using today's date, or the document's date when clearly present).
    - Strip characters invalid in filenames (`/ \ : * ? " < > |`).
    - Check whether the target file already exists before writing; never overwrite or delete an existing note without explicit confirmation.
@@ -34,13 +35,13 @@ Use this skill when the user asks to save a note, transcribe a photo/screenshot 
    created: YYYY-MM-DD
    source: document-photo # or screenshot, note, web, etc.
    tags:
-     - inbox
+     - t3-code
    ---
    ```
    Add 1–3 relevant topic tags (lowercase, hyphenated).
 
 4. **Attach the original image (when available as a file)**
-   - If the user provided a local image path (or explicitly wants the image saved), copy it to `/home/reagan/obsidian-vault/Attachments/YYYY-MM-DD-<slug>.<ext>` and embed it at the bottom of the note under a `## Original` heading using Obsidian wikilink syntax:
+   - If the user provided a local image path (or explicitly wants the image saved), copy it to `/home/reagan/obsidian-vault/t3-code/attachments/YYYY-MM-DD-<slug>.<ext>` and embed it at the bottom of the note under a `## Original` heading using Obsidian wikilink syntax:
      ```markdown
      ## Original
 
