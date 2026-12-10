@@ -18,6 +18,7 @@ import ast
 import json
 import os
 import re
+import subprocess
 import sys
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -49,6 +50,11 @@ IGNORE_DIRS = {
     ".vscode",
     ".ua",
     "htmlcov",
+    ".next",
+    ".nuxt",
+    ".output",
+    "playwright-report",
+    "coverage",
 }
 
 IGNORE_FILES = {
@@ -142,7 +148,33 @@ def safe_read_text(path: Path, max_bytes: int = 2_000_000) -> str | None:
 
 
 def collect_files(root: Path) -> list[Path]:
-    files: list[Path] = []
+    """Use `git ls-files` when inside a git repo so all .gitignore rules are respected."""
+    try:
+        proc = subprocess.run(
+            ["git", "-C", str(root), "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
+            capture_output=True,
+            check=True,
+            timeout=10,
+        )
+        files: list[Path] = []
+        for raw in proc.stdout.split(b"\x00"):
+            if not raw:
+                continue
+            rel = raw.decode("utf-8", errors="replace")
+            parts = rel.split("/")
+            if any(should_skip_dir(p) for p in parts[:-1]):
+                continue
+            if parts[-1] in IGNORE_FILES:
+                continue
+            full = root / rel
+            if full.is_file():
+                files.append(full)
+        if files:
+            return sorted(files)
+    except Exception:
+        pass
+
+    files = []
     for dirpath, dirnames, filenames in os.walk(root):
         dirnames[:] = sorted(d for d in dirnames if not should_skip_dir(d))
         for fname in sorted(filenames):
@@ -165,7 +197,7 @@ def module_name_from_path(rel_path: str) -> str:
 
 
 def build_python_module_index(py_files: list[str]) -> dict[str, str]:
-    """Map dotted module names (with and without common src/ prefix) to relative file paths."""
+    """Map dotted module names (including nested */src/ layouts) to relative file paths."""
     index: dict[str, str] = {}
     for rel in py_files:
         mod = module_name_from_path(rel)
@@ -176,6 +208,11 @@ def build_python_module_index(py_files: list[str]) -> dict[str, str]:
                 trimmed = module_name_from_path(rel[len(prefix) :])
                 if trimmed and trimmed not in index:
                     index[trimmed] = rel
+        if "/src/" in rel:
+            after_src = rel.split("/src/", 1)[1]
+            trimmed = module_name_from_path(after_src)
+            if trimmed and trimmed not in index:
+                index[trimmed] = rel
     return index
 
 
@@ -266,6 +303,9 @@ def analyze_python_files(root: Path, py_files: list[str], texts: dict[str, str])
             syntax_errors.append({"path": rel, "error": str(exc)})
             modules[rel] = info
             continue
+
+        if Path(rel).name == "__main__.py":
+            info["entrypoints"].append("python -m package (__main__.py)")
 
         doc = ast.get_docstring(tree)
         if doc:
