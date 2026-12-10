@@ -1,10 +1,10 @@
 ---
-name: deepen-architecture-interactive
-description: Interactive, human-in-the-loop version of deepen-architecture: scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+name: deepen-codebase
+description: Interactive, repo-wide version of deepen-architecture: scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 disable-model-invocation: true
 ---
 
-# Deepen Architecture (Interactive)
+# Deepen Codebase
 
 Surface architectural friction and propose **deepening opportunities**: refactors that turn shallow modules into deep ones. The aim is testability and AI-navigability.
 
