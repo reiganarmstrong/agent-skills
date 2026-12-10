@@ -47,11 +47,14 @@ Present the proposed breakdown as a numbered list. For each ticket, show:
 - **Blocked by**: which other tickets (if any) must complete first
 - **What it delivers**: the end-to-end behaviour this ticket makes work
 
+Before asking for approval, verify that every item in the spec's `Requirements & Constraints` (or settled decisions from the conversation) is covered by at least one ticket's acceptance criteria. Note the mapping briefly and call out anything uncovered rather than dropping it silently.
+
 Ask the user:
 
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
+- Is anything from the spec missing from the tickets?
 
 Iterate until the user approves the breakdown.
 
