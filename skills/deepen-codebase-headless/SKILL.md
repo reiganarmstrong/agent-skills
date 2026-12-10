@@ -1,11 +1,11 @@
 ---
-name: deepen-architecture
-description: Autonomous, headless architectural deepening loop scoped to a branch diff. Uses codebase-design principles via Finder and Implementer subagents to apply only Strong deepening improvements while keeping tests green, stopping when none remain or at a hard iteration cap.
+name: deepen-codebase-headless
+description: Autonomous, headless codebase deepening loop scoped to a branch diff. Uses codebase-design principles via Finder and Implementer subagents to apply only Strong deepening improvements while keeping tests green, stopping when none remain or at a hard iteration cap.
 ---
 
-# Deepen Architecture
+# Deepen Codebase (Headless)
 
-Run a bounded, non-interactive architectural deepening loop on the current branch relative to a base ref. Unlike `deepen-codebase`, this skill produces **no HTML reports** and runs **no interactive grilling**.
+Run a bounded, non-interactive architectural deepening loop on the current branch relative to a base ref. Unlike `deepen-codebase-manual`, this skill produces **no HTML reports** and runs **no interactive grilling**.
 
 It uses the shared vocabulary and principles from `codebase-design` (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**, the deletion test, and `DEEPENING.md`).
 
