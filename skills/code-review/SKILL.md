@@ -10,8 +10,6 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-If `docs/agents/issue-tracker.md` is present, use it when fetching issue references; if it's missing, fall back to local spec files (including `<git-common-dir>/scratch/`).
-
 ## Process
 
 ### 1. Pin the fixed point
@@ -26,14 +24,13 @@ Before going further, confirm the fixed point resolves (`git rev-parse <fixed-po
 
 Look for the originating spec, in this order:
 
-1. Issue references in the commit messages (`#123`, `Closes #45`, GitLab `!67`, etc.), fetched via the workflow in `docs/agents/issue-tracker.md`.
-2. A path the user passed as an argument.
-3. A spec file under `<git-common-dir>/scratch/`, `docs/`, `specs/`, or `.scratch/` matching the branch name or feature (where `<git-common-dir>` is `git rev-parse --git-common-dir`).
-4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+1. A path the user passed as an argument.
+2. A spec file under `<git-common-dir>/scratch/`, `docs/`, `specs/`, or `.scratch/` matching the branch name or feature (where `<git-common-dir>` is `git rev-parse --git-common-dir`).
+3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
 ### 3. Identify the standards sources
 
-Anything in the repo that documents how code should be written, such as `CODING_STANDARDS.md` or `CONTRIBUTING.md`.
+Anything in the repo that documents how code should be written, such as `AGENTS.md`, `CODING_STANDARDS.md`, or `CONTRIBUTING.md`.
 
 On top of whatever the repo documents, the Standards axis always carries the **smell baseline** below: a fixed set of Fowler code smells (_Refactoring_, ch.3) that applies even when a repo documents nothing. Two rules bind it:
 

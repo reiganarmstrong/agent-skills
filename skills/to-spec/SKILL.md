@@ -1,22 +1,22 @@
 ---
 name: to-spec
-description: "Turn the current conversation into a spec and publish it to the project issue tracker: no interview, just synthesis of what you've already discussed."
+description: "Turn the current conversation into a local spec file: no interview, just synthesis of what you've already discussed."
 disable-model-invocation: true
 ---
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 
-If an issue tracker and triage label vocabulary are configured (e.g., via `docs/agents/issue-tracker.md`), publish to that tracker. Otherwise, default to local markdown files inside the repo's gitignored `.git` directory: `<git-common-dir>/scratch/<feature-slug>/spec.md` (resolve `<git-common-dir>` with `git rev-parse --git-common-dir`, which is `.git` in a standard checkout and shared across worktrees), using `Status: ready-for-agent` near the top of the file.
+Write the spec as a local markdown file inside the repo's gitignored `.git` directory: `<git-common-dir>/scratch/<feature-slug>/spec.md` (resolve `<git-common-dir>` with `git rev-parse --git-common-dir`, which is `.git` in a standard checkout and shared across worktrees), with `Status: ready-for-agent` near the top of the file.
 
 ## Process
 
-1. Explore the repo to understand the current state of the codebase, if you haven't already. Use the project's domain glossary vocabulary throughout the spec, and respect any ADRs in the area you're touching.
+1. Explore the repo to understand the current state of the codebase, if you haven't already. Match the codebase's existing types, module names, and conventions, and respect any invariants in `AGENTS.md` (if present).
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
 Check with the user that these seams match their expectations, and confirm that every decision, constraint, and edge case settled in the conversation is accounted for before writing the spec.
 
-3. Write the spec using the template below, then publish it to the project issue tracker (applying the `ready-for-agent` triage label — no need for additional triage). If no issue tracker is configured, write it to `<git-common-dir>/scratch/<feature-slug>/spec.md` with `Status: ready-for-agent` at the top and report the path.
+3. Write the spec using the template below to `<git-common-dir>/scratch/<feature-slug>/spec.md` with `Status: ready-for-agent` at the top and report the path.
 
 <spec-template>
 
@@ -43,6 +43,7 @@ A list of implementation decisions that were made. This can include:
 - Schema changes
 - API contracts
 - Specific interactions
+- Enforceable invariants: prefer encoding constraints in **types and module boundaries** first, **integration tests** for behavioral contracts, and a **lint rule** when a cross-file boundary or forbidden pattern can't be typed and the repo already has a linter. Only note a one-line `AGENTS.md` addition as a last resort for repo-wide invariants that code or tooling cannot enforce (do not create standalone docs, glossaries, or ADRs).
 
 Do NOT include specific file paths or code snippets. They may end up being outdated very quickly.
 

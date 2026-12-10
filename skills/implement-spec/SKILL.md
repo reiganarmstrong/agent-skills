@@ -6,9 +6,9 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-If an issue tracker is configured (e.g., via `docs/agents/issue-tracker.md`), use it to read and close tickets. Otherwise, default to local markdown files under `<git-common-dir>/scratch/<feature-slug>/` (`spec.md` and `issues/<NN>-<slug>.md`, where `<git-common-dir>` is `git rev-parse --git-common-dir`), and resolve completed tickets by updating their `Status:` line to `resolved`.
+Read the spec and tickets from local markdown files under `<git-common-dir>/scratch/<feature-slug>/` (`spec.md` and `issues/<NN>-<slug>.md`, where `<git-common-dir>` is `git rev-parse --git-common-dir`), and resolve completed tickets by updating their `Status:` line to `resolved`.
 
-The goal is the entire spec implemented on a single **integration branch**, with every ticket resolved the way the issue tracker closes work.
+The goal is the entire spec implemented on a single **integration branch**, with every local ticket marked `resolved`.
 
 The tickets are not a list of steps. They are a **task graph** with blocking relationships between them. This means there is always a **frontier** of tickets which are ready to be grabbed.
 
@@ -22,7 +22,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
-3. Create the integration branch. If the issue tracker closes work through PRs, or the user asks for one, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one), marked as closing the spec and tickets.
+3. Create the integration branch. If the user asks for a PR, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one).
 
 4. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
@@ -39,6 +39,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 9. Call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
 
-10. If a draft PR exists, mark it ready for review. Otherwise, resolve each ticket the way the issue tracker closes work, and report the integration branch.
+10. Mark each ticket `Status: resolved` (and mark the draft PR ready for review if one was opened), then report the integration branch.
 
 11. Clean up all **implementer subagent** worktrees.

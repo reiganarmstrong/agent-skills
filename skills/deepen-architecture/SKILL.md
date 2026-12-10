@@ -5,7 +5,7 @@ description: Autonomous, headless architectural deepening loop scoped to a branc
 
 # Deepen Architecture
 
-Run a bounded, non-interactive architectural deepening loop on the current branch relative to a base ref. Unlike `improve-codebase-architecture`, this skill produces **no HTML reports**, runs **no interactive grilling**, and does **not** edit `GLOSSARY.md` or create ADRs.
+Run a bounded, non-interactive architectural deepening loop on the current branch relative to a base ref. Unlike `improve-codebase-architecture`, this skill produces **no HTML reports** and runs **no interactive grilling**.
 
 It uses the shared vocabulary and principles from `codebase-design` (**module**, **interface**, **depth**, **seam**, **adapter**, **leverage**, **locality**, the deletion test, and `DEEPENING.md`).
 
@@ -13,7 +13,7 @@ It uses the shared vocabulary and principles from `codebase-design` (**module**,
 
 - **Branch-scoped only**: Only deepen code introduced or materially modified in `<base>...HEAD` (plus immediate call-site updates required by a deepened module's interface). Never refactor unrelated pre-existing subsystems.
 - **Behavior-preserving**: All externally observable behavior must remain intact.
-- **Spec & ADR compliant**: Do not alter public interfaces explicitly required by the spec, and do not contradict ADRs in `docs/adr/`.
+- **Spec & invariant compliant**: Do not alter public interfaces explicitly required by the spec, and do not violate repo-wide invariants in `AGENTS.md` (if present).
 - **Test-gated**: The full test suite must stay green after every iteration. Never weaken or delete behavioral assertions to make a refactor pass.
 - **Bounded**: Hard cap of **3 iterations**.
 
@@ -25,7 +25,7 @@ It uses the shared vocabulary and principles from `codebase-design` (**module**,
 2. Note context pointers to pass to subagents:
    - Diff command: `git diff <base>...HEAD` and commit list `git log <base>..HEAD --oneline`.
    - Originating spec path/reference (if provided).
-   - `GLOSSARY.md` and `docs/adr/` (if present in the repo).
+   - `AGENTS.md` (if present in the repo).
 3. Run the project's test suite once before making changes. If the baseline is failing, stop and report the failure without refactoring.
 
 ### 2. Run the Finder → Implementer loop (max 3 iterations)
@@ -39,7 +39,7 @@ For iteration `i` from `1` to `3`:
 Spawn a fresh read-only subagent with the context pointers from Step 1 plus the list of prior iterations' commits (if any). Instruct it to:
 
 1. Call the Skill tool with `codebase-design` (and read its `DEEPENING.md` if needed).
-2. Read `GLOSSARY.md`, relevant `docs/adr/` files, and the spec pointer (if provided).
+2. Read `AGENTS.md` (if present) and the spec pointer (if provided).
 3. Inspect `<base>...HEAD` for **Strong** deepening opportunities only:
    - Shallow pass-through modules that fail the **deletion test** (deleting them concentrates complexity rather than just moving it).
    - Fragmented cross-ticket logic where understanding one concept requires bouncing across several small modules.
@@ -49,8 +49,8 @@ Spawn a fresh read-only subagent with the context pointers from Step 1 plus the 
 4. **Be strict about `Strong`:**
    - `"NONE"` is a good and expected outcome. Do not invent work or inflate `Worth exploring` / `Speculative` ideas to `Strong`.
    - Skip local naming/style nitpicks (leave those for `code-review`).
-   - Reject anything that violates the spec, contradicts an ADR, or requires refactoring unrelated pre-existing code.
-5. Return either `NONE` or up to 2–3 ranked `Strong` candidates. For each candidate include: involved files, the concrete friction, the proposed deepened module/seam, why it passes the deletion test, and confirmation that it respects the spec and ADRs.
+   - Reject anything that violates the spec, contradicts `AGENTS.md` invariants, or requires refactoring unrelated pre-existing code.
+5. Return either `NONE` or up to 2–3 ranked `Strong` candidates. For each candidate include: involved files, the concrete friction, the proposed deepened module/seam, why it passes the deletion test, and confirmation that it respects the spec and `AGENTS.md`.
 
 #### B. Stop check
 
