@@ -37,8 +37,14 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 8. Call the Skill tool with `deepen-codebase-headless` on the integration branch against the base branch (passing the spec pointer), to iteratively find and apply any **Strong** architectural deepening improvements via subagents while keeping all tests green.
 
-9. Call the Skill tool with `code-review` on the integration branch. Fix all issues raised by the code review in a single **implementer subagent**.
+9. Call the Skill tool with `interrogate` on the integration branch against the base branch, passing the spec pointer as the stated intent so it does not need to ask. It reports only findings proven by a real run and applies no fixes. If the branch changes a shared contract (a data format, DB schema, public API, wire format, or config read elsewhere), also call the Skill tool with `blast-radius` on the same diff; otherwise skip it.
 
-10. Mark each ticket `Status: resolved` (and mark the draft PR ready for review if one was opened), then report the integration branch.
+10. Call the Skill tool with `code-review` on the integration branch, passing the spec pointer.
 
-11. Clean up all **implementer subagent** worktrees.
+11. Fix every verified finding from steps 9 and 10 in a single **implementer subagent**. Add each regression test as a case or assertion in the lean integration suite from step 7, at the public boundary; do not create new granular test files. Keep the full suite green and commit.
+
+12. Verify the finished behavior on the real interface, in a single **implementer subagent**: run the actual CLI, app, service, or plan command (e.g. `terraform plan`) the way a user would, and check each item in the spec's `Requirements & Constraints` against what it actually does. Report each item as pass or fail with the command and its observed output. A passing test suite is not evidence here. Fix any failure the same way as step 11 and re-verify; if an item can't be exercised on the real interface, say so rather than marking it passed.
+
+13. Mark each ticket `Status: resolved` (and mark the draft PR ready for review if one was opened), then report the integration branch and the step 12 results.
+
+14. Clean up all **implementer subagent** worktrees.
