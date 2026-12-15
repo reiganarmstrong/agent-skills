@@ -20,9 +20,11 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 1. Read the spec and tickets to understand the task graph.
 
+   Then locate the repo's verification skill: `.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, or `<git-common-dir>/scratch/verify-*/SKILL.md`. Record its path as a context pointer for step 12; if none exists, it is created in step 3.
+
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 
-3. Create the integration branch. If the user asks for a PR, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one).
+3. Create the integration branch. If the user asks for a PR, open a draft PR after the first merge in step 5 (a branch with no commits ahead of main can't open one). If step 1 found no verify skill, call the Skill tool with `create-verification-skill` on the integration branch now, before any ticket starts, while the user is present for its checkpoints; its commit (if the user chooses to commit it) lands on the integration branch, so every implementer worktree inherits it.
 
 4. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
@@ -43,7 +45,11 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 11. Fix every verified finding from steps 9 and 10 in a single **implementer subagent**. Add each regression test as a case or assertion in the lean integration suite from step 7, at the public boundary; do not create new granular test files. Keep the full suite green and commit.
 
-12. Verify the finished behavior on the real interface, in a single **implementer subagent**: run the actual CLI, app, service, or plan command (e.g. `terraform plan`) the way a user would, and check each item in the spec's `Requirements & Constraints` against what it actually does. Report each item as pass or fail with the command and its observed output. A passing test suite is not evidence here. Fix any failure the same way as step 11 and re-verify; if an item can't be exercised on the real interface, say so rather than marking it passed.
+12. Verify the finished behavior on the real interface, in a single **implementer subagent** that reads and follows the verify skill from step 1 (its Never rules, Launch, Doctor, Drive, Evidence, Cleanup). Drive each item in the spec's `Verification` section (or, if it has none, each `Requirements & Constraints` item) the way a user would, and report each as pass or fail with the commands run and evidence captured. A passing test suite is not evidence here. Then:
+    - Add or update the feature map entry for what this spec delivers, following the map's own README contract, so the map grows with each spec.
+    - If a drive fails because the verify skill itself is out of date (a changed command, selector, or port), fix the skill and re-drive. If it fails because the app is wrong, fix it the same way as step 11 and re-verify. Never weaken a journey to make it pass.
+    - If an item can't be exercised on the real interface, report it as unverified with the unmet prerequisite rather than marking it passed.
+    - If the verify skill is committed (under `.agents/skills/`), commit its changes as a separate commit. Never commit `local.env` or evidence.
 
 13. Mark each ticket `Status: resolved` (and mark the draft PR ready for review if one was opened), then report the integration branch and the step 12 results.
 

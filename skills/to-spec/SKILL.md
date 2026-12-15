@@ -14,7 +14,9 @@ Write the spec as a local markdown file inside the repo's gitignored `.git` dire
 
 2. Sketch out the seams at which you're going to test the feature. Existing seams should be preferred to new ones. Use the highest seam possible. If new seams are needed, propose them at the highest point you can. The fewer seams across the codebase, the better - the ideal number is one.
 
-Check with the user that these seams match their expectations, and confirm that every decision, constraint, and edge case settled in the conversation is accounted for before writing the spec.
+Also draft the spec's `Verification` journeys: for each requirement, what a user does on the real interface (CLI, UI, API, plan output) and what they observe that proves it works.
+
+Check with the user that these seams and journeys match their expectations, and confirm that every decision, constraint, and edge case settled in the conversation is accounted for before writing the spec.
 
 3. Write the spec using the template below to `<git-common-dir>/scratch/<feature-slug>/spec.md` with `Status: ready-for-agent` at the top and report the path.
 
@@ -31,6 +33,10 @@ The solution to the problem, from the user's perspective.
 ## Requirements & Constraints
 
 A terse, numbered checklist of every behavioral requirement, edge case, UX detail, and constraint settled during the conversation. Keep each item crisp and verifiable (no boilerplate user-story framing), and do not silently drop or summarize away decisions the user explicitly made.
+
+## Verification
+
+For each item in `Requirements & Constraints` (grouped where one journey covers several), the user-level journey on the real interface: the action a user takes and the observable result that proves it, as numbered items referencing the requirement numbers. No test names or internal checks; `implement-spec` drives these through the repo's `verify-<app>` skill.
 
 ## Implementation Decisions
 
