@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 You have been provided a spec. This spec should have tickets associated with it, describing how to implement the spec.
 
-Read the spec and tickets from local markdown files under `<git-common-dir>/scratch/<feature-slug>/` (`spec.md` and `issues/<NN>-<slug>.md`, where `<git-common-dir>` is `git rev-parse --git-common-dir`), and resolve completed tickets by updating their `Status:` line to `resolved`.
+Read the spec and tickets from local markdown files under `<git-common-dir>/scratch/<feature-slug>/` (`spec.md` and `issues/<NN>-<slug>.md`, where `<git-common-dir>` is `git rev-parse --git-common-dir`). These files live in the shared git dir, not the working tree: every worktree sees the same copy, and they are never committed.
+
+You, the orchestrator, own ticket state. Implementer subagents never edit a ticket file. A ticket becomes `resolved` only when its work has merged into the integration branch (step 5).
 
 The goal is the entire spec implemented on a single **integration branch**, with every local ticket marked `resolved`.
 
@@ -28,10 +30,10 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 4. Use **implementer subagents** to implement each ticket, each in its own worktree on its own branch. Each implementer subagent:
    - confirms its worktree is based on the integration branch before starting, and resets onto it if not;
-   - calls the Skill tool with `tdd` to build the ticket;
+   - calls the Skill tool with `tdd` to build the ticket. Tell it the seams in the spec's `Testing Decisions` are already confirmed with the user, so it tests only at those seams and never stops to ask. If the ticket truly needs a seam the spec does not list, it reports that as a blocker instead of inventing one;
    - merges the integration branch tip into its own branch before reporting done
 
-5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**.
+5. Once an **implementer subagent** completes, merge its work to the integration branch with a **merger subagent**. After the merge lands, check off the ticket's acceptance criteria the merged work demonstrates. Set `Status: resolved` and append the merge commit under `## Comments`. If any criterion is unmet, or the worker reported a blocker, set `Status: blocked` with a one-line reason instead, and leave its dependents off the frontier.
 
 6. If this changes the **frontier** of available tickets, kick off more **implementer subagents** to work on the new tickets. This allows for maximum concurrency.
 
@@ -51,6 +53,6 @@ Communication to and from subagents should be sparse. Communicate primarily thro
     - If an item can't be exercised on the real interface, report it as unverified with the unmet prerequisite rather than marking it passed.
     - If the verify skill is committed (under `.agents/skills/`), commit its changes as a separate commit. Never commit `local.env` or evidence.
 
-13. Mark each ticket `Status: resolved` (and mark the draft PR ready for review if one was opened), then report the integration branch and the step 12 results.
+13. Confirm every ticket is `Status: resolved`, and report any that are still `blocked` with their reasons. Mark the draft PR ready for review only if none are blocked. Then report the integration branch and the step 12 results.
 
 14. Clean up all **implementer subagent** worktrees.
