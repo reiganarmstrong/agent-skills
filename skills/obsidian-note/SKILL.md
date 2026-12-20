@@ -45,8 +45,11 @@ Use this skill when the user wants to jot down a note, save an idea, write a ref
 
 - Never modify or delete files under `.obsidian/` or anything outside `/home/reagan/obsidian-vault`.
 - Never bulk-edit or delete existing notes unless the user explicitly asks.
+- Match the **exact casing** of existing folders in Obsidian. LiveSync uses case-insensitive document IDs, so a mismatch between Linux (`Ocarina Of Time`) and a mobile/desktop device (`Ocarina of Time`) can block updates and spawn conflict branches or `... 1.md` duplicates.
+- Avoid renaming synced folders casually; if you must rename one, verify `livesync-cli` state and winning revisions afterward.
 - If the user reports notes aren't appearing in Obsidian, check the sync pod with:
   ```bash
   kubectl get pods -n obsidian-livesync
   kubectl logs -n obsidian-livesync deployment/livesync-cli --tail=30
   ```
+  If the logs contain `Refusing to apply a filename case change across differently cased parent directories`, the Linux folder casing differs from Obsidian and needs to be aligned.
