@@ -14,17 +14,17 @@ Both axes run as **parallel sub-agents** so they don't pollute each other's cont
 
 ### 1. Pin the fixed point
 
-Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+Use the fixed point supplied by the user or calling orchestrator (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If none was specified, ask for it.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
 Before going further, confirm the fixed point resolves (`git rev-parse <fixed-point>`) and the diff is non-empty. A bad ref or empty diff should fail here, not inside two parallel sub-agents.
 
-### 2. Identify the spec source
+### 2. Identify the spec / intent source
 
-Look for the originating spec, in this order:
+Look for the originating spec or work contract, in this order:
 
-1. A path the user passed as an argument.
+1. A spec path **or inline work contract** passed by the user or calling orchestrator (e.g. `implement-spec`, `full-stop`, `full-send`). An inline work contract (goal, requirements, constraints, acceptance journeys) is sufficient input for the Spec axis—do not pause to ask for a separate spec file.
 2. A spec file under `<git-common-dir>/scratch/`, `docs/`, `specs/`, or `.scratch/` matching the branch name or feature (where `<git-common-dir>` is `git rev-parse --git-common-dir`).
 3. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
 
@@ -54,6 +54,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 ### 4. Spawn both sub-agents in parallel
 
+Both review sub-agents are strictly **read-only**: they inspect the diff and repo and report findings without modifying any files.
+
 **Standards sub-agent prompt** should include:
 
 - The full diff command and commit list.
@@ -63,8 +65,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 **Spec sub-agent prompt** should include:
 
 - The diff command and commit list.
-- The path or fetched contents of the spec.
-- The brief: "Report: (a) requirements the spec asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec line for each finding. Under 400 words."
+- The path or contents of the spec or inline work contract.
+- The brief: "Report: (a) requirements the spec/contract asked for that are missing or partial; (b) behaviour in the diff that wasn't asked for (scope creep); (c) requirements that look implemented but where the implementation looks wrong. Quote the spec or contract line for each finding. Under 400 words."
 
 If the spec is missing, skip the Spec sub-agent and note this in the final report.
 

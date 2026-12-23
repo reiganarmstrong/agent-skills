@@ -18,6 +18,8 @@ Also draft the spec's `Verification` journeys: for each requirement, what a user
 
 Check with the user that these seams and journeys match their expectations, and confirm that every decision, constraint, and edge case settled in the conversation is accounted for before writing the spec.
 
+**Orchestrated / headless mode:** When invoked internally by `implement-spec` (or `full-stop` / `full-send`) with clear intent, skip this confirmation checkpoint and write the spec directly. Prefer existing public seams, record non-obvious assumptions under `Further Notes`, and surface only genuinely consequential open product/architecture questions to the orchestrator.
+
 3. Write the spec using the template below to `<git-common-dir>/scratch/<feature-slug>/spec.md` with `Status: ready-for-agent` at the top and report the path.
 
 <spec-template>

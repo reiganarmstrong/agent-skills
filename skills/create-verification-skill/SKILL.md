@@ -9,7 +9,15 @@ Adapted from pstack's `create-verification-skill` (MIT, Lauren Tan; see `LICENSE
 
 Every project needs a scripted way to drive the real app and prove behavior: launch it, use a feature the way a user would, and capture evidence. This skill generates that as a project-local skill named `verify-<app>`. Write it for the next agent, not for a human: it will be read cold, mid-task, by an agent that has never seen the app. `implement-spec` follows it to check each spec on the real interface.
 
-First check whether one already exists: `.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, or `<git-common-dir>/scratch/verify-*/SKILL.md` (`<git-common-dir>` is `git rev-parse --git-common-dir`). If one does, stop and report its path instead of generating a second.
+First check whether one already exists: `.agents/skills/verify-*/SKILL.md`, `.claude/skills/verify-*/SKILL.md`, or `<git-common-dir>/scratch/verify-*/SKILL.md` (`<git-common-dir>` is `git rev-parse --git-common-dir`). If one does, stop and report its path instead of generating a second—never blindly regenerate an existing harness.
+
+## Orchestrated / unattended safe mode
+
+When invoked internally by `implement-spec` (or `full-stop` / `full-send`) because no `verify-*` skill exists yet:
+- Use known repo conventions and strictly isolated, non-production defaults (dedicated ports, temp data dirs, local/stubbed external boundaries).
+- Default **storage** to **Local** (`<git-common-dir>/scratch/verify-<app>/`) so no unexpected repo files are committed without user approval; offer promotion to `.agents/skills/` at handoff.
+- Skip the routine Step 2 and Step 5 user checkpoints. Ask the user **only** if safe verification is impossible without missing credentials, an unsafe/production-only environment, or a consequential boundary that cannot be inferred safely.
+- **Never skip proof or safety:** you must still write the Never rules first, run Step 5 (launch, doctor, drive one feature, capture evidence, clean up, verify evidence persists) before trusting the harness, and report `blocked`/`unverified` if only production or real user data can exercise the app.
 
 ## 1. Interview the repo, not the user
 

@@ -39,7 +39,7 @@ Give each ticket its **blocking edges**: the other tickets that must complete be
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
-### 4. Quiz the user
+### 4. Quiz the user (standalone mode)
 
 Present the proposed breakdown as a numbered list. For each ticket, show:
 
@@ -57,6 +57,8 @@ Ask the user:
 - Is anything from the spec missing from the tickets?
 
 Iterate until the user approves the breakdown.
+
+**Orchestrated / headless mode:** When invoked internally by `implement-spec` (or `full-stop` / `full-send`), skip the interactive quiz. Automatically verify that every requirement is covered by at least one ticket's acceptance criteria, keep only minimal genuine blocking edges, and default to a single slice (or recommend Direct/Sequential mode back to the orchestrator) when work is tightly coupled rather than splitting horizontally.
 
 ### 5. Write the tickets
 
