@@ -24,7 +24,7 @@ Hard boundaries (never cross without separate explicit user authorization):
 
 ### 1. Execute `full-stop` end-to-end
 
-Follow `full-stop` completely (which runs `implement-spec` Steps 1–7, pushes the feature branch, opens/updates the PR, and babysits CI + review threads through readiness).
+Follow `full-stop` completely (which runs `implement-spec` Steps 1–7, pushes the feature branch, opens/updates the PR, and babysits CI + review threads through readiness). Exception: when there are **no consequential mid-run assumptions**, open the PR as ready for review (non-draft) so required CI checks and review bots run before the merge gate; keep it as a **draft** if downgrading to `full-stop`.
 
 ### 2. Enforce the merge gate on the latest pushed `HEAD`
 

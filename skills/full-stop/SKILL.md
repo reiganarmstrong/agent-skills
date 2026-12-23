@@ -52,6 +52,7 @@ Use a bounded iteration budget (default **3 cycles** after initial push):
    - Any substantive code or rebase change invalidates prior verification evidence. Re-run affected tests, re-run affected `verify-<app>` journeys (independent verification on the new `HEAD`), push the updated head, and re-check live forge state.
 4. **Stop conditions:**
    - **Ready:** Draft PR is open (kept in draft unless the user explicitly asked to mark it ready), mergeable, up-to-date with base, all required CI checks are green on the latest pushed `HEAD` SHA, all genuine review findings are resolved, and independent runtime proof matches the pushed `HEAD` SHA.
+   - **Draft-gated CI:** If the repo skips required CI checks on draft PRs (e.g. `if: !github.event.pull_request.draft` or `ready_for_review` triggers), do **not** treat zero checks as green CI and do **not** silently mark the PR ready for review (which pings teammates before author review). Run the equivalent local checks, keep the PR in draft, and note in the chat handoff that remote CI is waiting on `ready_for_review`.
    - **Blocked:** Missing external approval/permission, failing prerequisite, unresolvable merge conflict, or exhausted iteration budget. Unwatch the PR (if watching) and report the exact blocker rather than looping.
 
 ### 4. Handoff
