@@ -34,7 +34,7 @@ Do not open or mark a PR ready for review if required journeys are failing or un
 
 1. Push the feature branch to `origin`.
 2. Open a new PR against the target base branch (or update the existing PR for this branch).
-   - Write a clear, plain-English title and summary (follow the `pr` skill's voice/structure when writing or updating the PR description, without hype or unverified claims).
+   - Write a clear, plain-English title and summary (follow the `pr` skill's voice/structure when writing or updating the PR description, without hype or unverified claims). If any **consequential** mid-run assumptions were made while unattended, list them prominently near the top of the PR description so the user can review or override them quickly.
    - Link the PR via the harness's PR tool if available (e.g. `link_pull_request` / `pull_request_create` in T3 Code; `gh pr create` / `gh pr edit` otherwise).
 
 ### 3. Babysit CI and reviews through readiness
@@ -60,4 +60,4 @@ Before replying, call `unwatch_pull_request` if you were watching the PR. Report
 - PR URL, branch, base, and exact pushed `HEAD` SHA;
 - Live CI and review status on that SHA;
 - Independent runtime verification results and evidence paths keyed to that SHA;
-- Key decisions made, any remaining risks, and confirmation that **merge is left to the user**.
+- **Decisions & Assumptions** made mid-run (highlighting any **consequential** assumptions prominently), any remaining risks or `blocked` items, and confirmation that **merge is left to the user**.

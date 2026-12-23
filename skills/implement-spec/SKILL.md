@@ -19,16 +19,15 @@ Adaptive autonomous orchestrator for turning a clear prompt, a local spec, or a 
 - **Orchestrator owns ticket state.** Whenever ticket files exist under `<git-common-dir>/scratch/<feature-slug>/issues/`, implementer subagents never edit them. A ticket becomes `resolved` only after its work is integrated **and** its acceptance criteria are proven on the real interface.
 - **Sparse communication.** Communicate with subagents via **context pointers** (spec path, ticket path, inline work contract, verify skill path, commit SHAs) rather than pasting whole files.
 
-## Human-in-the-loop boundary
+## Human-in-the-loop boundary (unattended-first)
 
-Resolve safe, reversible ambiguities from existing code, `AGENTS.md`, or a small experiment/prototype. **Ask the user** (one concise, specific question) only for:
-- unresolved product intent or genuinely consequential architecture/security/data-loss decisions;
-- multiple equally plausible specs when none was named;
-- genuine overlap with uncommitted user edits;
-- missing credentials or unsafe/production-only verification prerequisites;
-- external actions outside the user's authorization.
+Front-load obvious checks in **Step 1** (multiple plausible specs, unclear core goal, dirty-tree overlap, missing credentials) while the user is still present. Once past Step 1, assume the user may be away and avoid pausing mid-run unnecessarily:
 
-**Do not ask** to approve routine test seams, ticket granularity, harmless plan revisions, or reversible implementation details. Report key decisions and remaining risks at handoff.
+- **Resolve silently:** safe, reversible technical details (test seams, ticket granularity, harmless plan tweaks, local `verify-<app>` setup) using existing code, `AGENTS.md`, or a small experiment.
+- **Tier 1 — Mid-run product/design edge cases (do not pause):** pick the safest, most conservative default consistent with repo conventions, continue working, and record it in a running **Decisions & Assumptions** log (what was decided, why, alternative considered, and whether it is **consequential**—i.e., affects user-visible behavior or external contracts). Surface these prominently at handoff (and at the top of any PR).
+- **Tier 2 — Hard stops (never guess or bypass):** security/auth/data-loss risk, genuine overlap with uncommitted user edits, missing credentials, production-only verification prerequisites, or external actions outside authorization.
+  - In **Sequential / Parallel** modes: mark only the affected slice/ticket `Status: blocked` with the exact question or unmet prerequisite, and **keep finishing all unblocked independent work**.
+  - In **Direct** mode (or once no unblocked work remains): stop cleanly in a non-broken state and leave one concise, specific question plus a recommended default.
 
 ---
 
@@ -110,8 +109,8 @@ Iterate with a **bounded review budget** (default **3 rounds**; up to **5 rounds
 
 Report:
 - Integration branch, base ref, final tested `HEAD` SHA, and execution mode used;
-- Key decisions/assumptions made and any remaining risks;
+- **Decisions & Assumptions** made mid-run (calling out any **consequential** assumptions prominently at the top) and any remaining risks;
 - Per-journey verification results with evidence paths;
-- Ticket status summary (if tickets were used) and any `blocked` / `unverified` items.
+- Ticket status summary (if tickets were used) and any `blocked` / `unverified` items with exact questions or unmet prerequisites.
 
 If the user explicitly authorized opening a PR (or invoked via `full-stop` / `full-send`), proceed to the PR publish/babysit phase; otherwise stop here with the verified local branch.

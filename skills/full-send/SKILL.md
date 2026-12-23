@@ -35,6 +35,7 @@ Confirm **every** condition holds for the exact `HEAD` SHA currently on the PR:
 3. **Reviews clean:** Bounded code review loop finished cleanly (not by exhausting budget) and no unresolved material review comments or requested changes remain on the PR.
 4. **Live forge green:** All required CI checks are green on this exact `HEAD` SHA, and the PR is mergeable and up-to-date with its base branch.
 5. **Repo policy respected:** Required human approvals (if enforced by branch protection) are present; if a required human approval is missing, stop and hand off instead of waiting forever or bypassing.
+6. **No unapproved consequential assumptions (auto-downgrade rule):** If the run had to make any **consequential** mid-run assumption while unattended (product behavior, schema/API contract, etc.), **do not stall and do not auto-merge**—finish the build, verification, PR, and CI babysitting, then **downgrade to `full-stop`** and flag the assumption(s) at the top of the PR description and handoff for manual merge.
 
 ### 3. Merge and report
 
