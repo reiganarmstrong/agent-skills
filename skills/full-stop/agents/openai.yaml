@@ -1,0 +1,5 @@
+interface:
+  display_name: "Full Stop"
+  short_description: "Implement, verify, open a PR, and babysit CI/reviews until merge-ready, then stop for manual merge."
+policy:
+  allow_implicit_invocation: false

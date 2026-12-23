@@ -1,0 +1,5 @@
+interface:
+  display_name: "Full Send"
+  short_description: "Implement, verify, babysit PR/CI/reviews, and merge once all gates pass on the latest HEAD."
+policy:
+  allow_implicit_invocation: false

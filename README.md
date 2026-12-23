@@ -33,6 +33,16 @@ New agents need their own discovery path connected to the shared directory. The 
 
 Restart a T3 agent session if its skill list has not refreshed after a change. Existing conversations can retain previously loaded skill instructions.
 
+## Autonomous delivery entry points
+
+| Skill | Input | Stops at |
+| --- | --- | --- |
+| `implement-spec` | Prompt, local spec, or spec + tickets | Verified local integration branch (Direct, Sequential slices, or Parallel graph) |
+| `full-stop` | Same as `implement-spec` | Open, green, up-to-date, review-ready PR (manual merge) |
+| `full-send` | Same as `implement-spec` | Merged PR once all proof, review, and CI gates pass on the latest `HEAD` |
+
+Standalone planning and review skills (`grill-me`, `to-spec`, `to-tickets`, `create-verification-skill`, `tdd`, `code-review`, `interrogate`, `pr`) still work interactively when invoked directly.
+
 Codex's `.system` skills, plugin-managed skills, and Claude's `synced` skills remain managed by their original tools.
 
 ## Discovery documentation

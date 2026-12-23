@@ -9,8 +9,8 @@ Adversaries try to break a change. A finding survives **only** when a real run p
 
 ## 1. Frame
 
-- **Scope:** Whatever the user names; otherwise the branch diff from its merge-base with the base branch through the working tree (`git diff <base>...HEAD` plus any uncommitted changes).
-- **Intent:** Restate in 2–4 plain sentences what the change is supposed to accomplish, based on the user's message, local spec (if present under `<git-common-dir>/scratch/`), commits, and PR description. If the intent is ambiguous, ask the user before fanning out.
+- **Scope:** Whatever the user or calling orchestrator names (e.g. an explicit `<base>` ref); otherwise the branch diff from its merge-base with the base branch through the working tree (`git diff <base>...HEAD` plus any uncommitted changes).
+- **Intent:** Restate in 2–4 plain sentences what the change is supposed to accomplish, based on the caller's inline work contract or spec pointer (when invoked by `implement-spec`, `full-stop`, or `full-send`, use the supplied contract/spec directly without pausing), the user's message, local spec (if present under `<git-common-dir>/scratch/`), commits, and PR description. Only ask the user before fanning out if the intent is genuinely ambiguous.
 
 ## 2. Fan out
 
