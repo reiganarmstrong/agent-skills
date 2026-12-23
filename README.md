@@ -41,6 +41,16 @@ Restart a T3 agent session if its skill list has not refreshed after a change. E
 | `full-stop` | Same as `implement-spec` | Open, green, up-to-date, review-ready PR (manual merge) |
 | `full-send` | Same as `implement-spec` | Merged PR once all proof, review, and CI gates pass on the latest `HEAD` |
 
+### When to use what
+
+| Situation | Recommended workflow |
+| --- | --- |
+| **Clear small bug or tweak** (UI fix, CI config, CLI flag) | `/full-stop <prompt>` (or `/implement-spec <prompt>` for local-only). Skip `grill-me`, `to-spec`, and `to-tickets`. |
+| **Medium feature, clear requirements** | `/full-stop <prompt>` directly (routes to Sequential slices), or `/to-spec` → `/full-stop` if you want one upfront sanity check. |
+| **Big, ambiguous, or architectural feature** | `/grill-me` → `/to-spec` → (optional `/to-tickets`) → `/full-stop` (or `/implement-spec`). |
+| **Low-risk, well-tested chore while away** (strong CI + `verify-<app>`) | `/full-send <prompt>`. Still refuses to merge if anything is unverified, stale, blocked, or hits the review round cap. |
+| **First time in a repo you work in often** | Run standalone `/create-verification-skill` once and commit `.agents/skills/verify-<app>/` so future runs start with a trusted harness. |
+
 Standalone planning and review skills (`grill-me`, `to-spec`, `to-tickets`, `create-verification-skill`, `tdd`, `code-review`, `interrogate`, `pr`) still work interactively when invoked directly.
 
 Codex's `.system` skills, plugin-managed skills, and Claude's `synced` skills remain managed by their original tools.
