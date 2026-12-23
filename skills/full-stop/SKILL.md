@@ -1,12 +1,12 @@
 ---
 name: full-stop
-description: "Autonomously implement, prove on the real interface, review, open/update a PR, and babysit CI and review threads until merge-ready—then stop for manual merge."
+description: "Autonomously implement, prove on the real interface, review, open/update a draft PR, and babysit CI and review threads until green—then stop for author review and manual merge."
 disable-model-invocation: true
 ---
 
 # Full Stop
 
-End-to-end autonomous delivery through a merge-ready pull request, with **human merge control**.
+End-to-end autonomous delivery through a green, review-ready **draft** pull request, with **author review and manual merge**.
 
 > Adapted from T-Stack's `full-stop` and `babysit-pr` (MIT, Theo Browne / `t3dotgg/tstack`), built on top of this repo's `implement-spec` and `verify-<app>` workflow.
 
@@ -33,9 +33,9 @@ Do not open or mark a PR ready for review if required journeys are failing or un
 ### 2. Push and open/update the PR
 
 1. Push the feature branch to `origin`.
-2. Open a new PR against the target base branch (or update the existing PR for this branch).
-   - Write a clear, plain-English title and summary (follow the `pr` skill's voice/structure when writing or updating the PR description, without hype or unverified claims). If any **consequential** mid-run assumptions were made while unattended, list them prominently near the top of the PR description so the user can review or override them quickly.
-   - Link the PR via the harness's PR tool if available (e.g. `link_pull_request` / `pull_request_create` in T3 Code; `gh pr create` / `gh pr edit` otherwise).
+2. Open a new **draft** PR against the target base branch (or update the existing PR for this branch, keeping it in draft unless the user explicitly asked to mark it ready). Keeping it as a draft signals to teammates that the agent opened it and it still needs the author's review first.
+   - Write a clear, plain-English title and summary for all teammates reviewing the diff (follow the `pr` skill's voice/structure when writing or updating the PR description, without hype or unverified claims). Keep agent-to-author **Decisions & Assumptions** out of the PR description—surface those in the AI chat handoff instead.
+   - Link the PR via the harness's PR tool if available (e.g. `link_pull_request` / `pull_request_create` with `draft: true` in T3 Code; `gh pr create --draft` / `gh pr edit` otherwise).
 
 ### 3. Babysit CI and reviews through readiness
 
@@ -51,7 +51,7 @@ Use a bounded iteration budget (default **3 cycles** after initial push):
 3. **Re-prove after substantive changes:**
    - Any substantive code or rebase change invalidates prior verification evidence. Re-run affected tests, re-run affected `verify-<app>` journeys (independent verification on the new `HEAD`), push the updated head, and re-check live forge state.
 4. **Stop conditions:**
-   - **Ready:** PR is open (not draft), mergeable, up-to-date with base, all required CI checks are green on the latest pushed `HEAD` SHA, all genuine review findings are resolved, and independent runtime proof matches the pushed `HEAD` SHA.
+   - **Ready:** Draft PR is open (kept in draft unless the user explicitly asked to mark it ready), mergeable, up-to-date with base, all required CI checks are green on the latest pushed `HEAD` SHA, all genuine review findings are resolved, and independent runtime proof matches the pushed `HEAD` SHA.
    - **Blocked:** Missing external approval/permission, failing prerequisite, unresolvable merge conflict, or exhausted iteration budget. Unwatch the PR (if watching) and report the exact blocker rather than looping.
 
 ### 4. Handoff
@@ -60,4 +60,4 @@ Before replying, call `unwatch_pull_request` if you were watching the PR. Report
 - PR URL, branch, base, and exact pushed `HEAD` SHA;
 - Live CI and review status on that SHA;
 - Independent runtime verification results and evidence paths keyed to that SHA;
-- **Decisions & Assumptions** made mid-run (highlighting any **consequential** assumptions prominently), any remaining risks or `blocked` items, and confirmation that **merge is left to the user**.
+- **Decisions & Assumptions** made mid-run (in this chat handoff only—highlighting any **consequential** assumptions prominently), any remaining risks or `blocked` items, and confirmation that the **draft PR is left for your review and merge**.
